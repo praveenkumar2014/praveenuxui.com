@@ -246,8 +246,10 @@ const htmlOnly = [
   ['<div class="label" data-v-654b17dd>Vision</div>', '<div class="label" data-v-654b17dd>Profile</div>'],
   ['> Vision </a>', '> Profile </a>'],
   ['> Aleph </a>', '> Work </a>'],
-  ['<div class="label" data-v-feeb5cb6>Welcome</div>', ''],
-  ['>Welcome</div>', ''],
+  // The client renders a label node in the splash button; the original SSR
+  // markup omits it, which triggers a Vue hydration mismatch. Add it back.
+  // CSS hides the text, but GSAP still needs it for the SplitText animation.
+  (text) => text.replace(/(<button name="enter"[^>]*>[\s\S]*?<\/svg>)(?!<div class="label" data-v-feeb5cb6>Welcome<\/div>)(<\/button>)/g, '$1<div class="label" data-v-feeb5cb6>Welcome</div>$2'),
 
   // work page headings/copy (SSR splits text across tags and uses &#39;)
   ['We are designing Aleph to surpass classical diagnostic methods in orders of magnitude, in both accuracy and speed. We believe in a future where truth, insight, and wisdom becomes democratized at a moment&#39;s notice, when you need it most. ', 'Every interaction follows a quiet loop: a goal forms, an intention takes shape, a move is planned and made, the interface answers, we read that answer, and we decide what comes next. I design for all of it.'],
@@ -282,9 +284,11 @@ const payloadOnly = [
 
 // All visible strings that live inside the JS bundles.
 const jsCopy = [
+  // Keep splash label text for GSAP SplitText; the brand CSS hides it.
+  ['const x=k("")', 'const x=k("Welcome")'],
+  ['e.touch&&(x.value="")', 'e.touch&&(x.value="Welcome")'],
+
   // specific URLs/labels first, then the generic brand swap
-  ['x=k("Welcome")', 'x=k("")'],
-  ['x.value="Welcome"', 'x.value=""'],
   ['https://x.com/Amaterasu_mind', 'https://twitter.com/praveenuxui/'],
   ['https://x.com/PRAVEENUXUI_mind', 'https://twitter.com/praveenuxui/'],
   ['https://x.com/', 'https://twitter.com/praveenuxui/'],
@@ -324,13 +328,13 @@ const BRAND_CSS = `
 <style id="praveenuxui-brand">
 /* Preserve the original layout and theme. Only the brand mark is replaced. */
 .logo[data-v-9229b6a8]{display:flex!important;align-items:center;justify-content:center;letter-spacing:0!important;text-indent:0!important;width:auto!important;position:relative!important}
-.logo .brand-logo{height:100%!important;width:auto!important;max-width:34vw!important;object-fit:contain!important;filter:none!important}
+.logo .brand-logo{height:1.2vw!important;max-height:22px!important;width:auto!important;max-width:22vw!important;object-fit:contain!important;filter:none!important}
 .header.is-light .logo .brand-logo{filter:none}
 .footer-logo[data-v-e5946b68]{height:2.8vw;width:auto;max-height:44px;object-fit:contain;margin-bottom:2.2vw;filter:brightness(0) invert(1)}
-.splash[data-v-feeb5cb6] .enter[data-v-feeb5cb6]::before{content:"";position:absolute;top:12%;left:50%;transform:translateX(-50%);width:56%;height:56%;background:url("/img/praveenlogo.png") center/contain no-repeat;pointer-events:none}
+.splash[data-v-feeb5cb6] .enter[data-v-feeb5cb6]::before{content:"";position:absolute;top:16%;left:50%;transform:translateX(-50%);width:26%;height:26%;border-radius:50%;background:url("/img/px/personal-photo.jpg") center/cover no-repeat;pointer-events:none}
 .splash[data-v-feeb5cb6] .enter[data-v-feeb5cb6] .label[data-v-feeb5cb6]{display:none!important}
 .logo[data-v-d2ba1143]{background:none!important;-webkit-mask-image:none!important;mask-image:none!important;background-image:url("/img/praveenlogo.png")!important;background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;filter:none!important}
-@media (max-width:600px){.logo .brand-logo{max-width:44vw!important}.footer-logo[data-v-e5946b68]{height:9vw;margin-bottom:7vw}}
+@media (max-width:600px){.logo .brand-logo{height:4vw!important;max-height:18px!important;max-width:30vw!important}.footer-logo[data-v-e5946b68]{height:9vw;margin-bottom:7vw}}
 </style>`;
 
 function apply(text, pairs) {
